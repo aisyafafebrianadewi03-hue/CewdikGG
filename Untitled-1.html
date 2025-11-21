@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KeuanganKu - Dark Neon</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --bg: #071021;
+        --panel: rgba(10, 20, 35, 0.65);
+        --glass: rgba(255, 255, 255, 0.03);
+        --neon: #39a7ff;
+        --accent: #62d1ff;
+        --muted: #98a3b3;
+        --card-shadow: 0 8px 30px rgba(2, 8, 23, 0.6);
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        background: linear-gradient(180deg, #041027 0%, #071a2b 60%), radial-gradient(800px 400px at 10% 10%, rgba(57, 167, 255, 0.06), transparent 10%);
+        color: #e6f0ff;
+        min-height: 100vh;
+      }
+
+      /* ---------- LOGIN / PROFILE PAGE ---------- */
+      .center-wrap {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        padding: 24px;
+      }
+      .card {
+        width: 360px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.015));
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: var(--radius);
+        box-shadow: var(--card-shadow);
+        padding: 22px;
+        backdrop-filter: blur(8px) saturate(120%);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 12px 0;
+        color: #dff3ff;
+      }
+      p.small {
+        color: var(--muted);
+        margin: 6px 0 12px;
+        font-size: 13px;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      input[type="date"],
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.02);
+        color: #eaf6ff;
+        margin-top: 8px;
+        outline: none;
+      }
+      label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      button.btn {
+        width: 100%;
+        padding: 11px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(90deg, var(--neon), var(--accent));
+        color: #031022;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 12px;
+        box-shadow: 0 6px 18px rgba(57, 167, 255, 0.12);
+      }
+      button.ghost {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+      }
+
+      /* ---------- APP LAYOUT ---------- */
+      #app {
+        display: none;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 18px;
+        top: 18px;
+        width: 220px;
+        padding: 18px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        box-shadow: var(--card-shadow);
+        height: calc(100vh - 36px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .brand .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--neon), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #021425;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(57, 167, 255, 0.08);
+      }
+      .brand h2 {
+        font-size: 16px;
+        margin: 0;
+        color: #dff3ff;
+      }
+
+      nav {
+        margin-top: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      nav button {
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      nav button.active,
+      nav button:hover {
+        background: linear-gradient(90deg, rgba(57, 167, 255, 0.12), rgba(98, 209, 255, 0.06));
+        color: #e6f9ff;
+        box-shadow: inset 0 0 0 1px rgba(57, 167, 255, 0.04);
+      }
+
+      .submenu {
+        margin-left: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-left: 10px;
+        margin-top: 6px;
+      }
+
+      .topbar {
+        position: fixed;
+        right: 18px;
+        left: 260px;
+        top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .search-box {
+        width: 60%;
+        font-size: 500px;
+        font-weight: 700;
+        color: #ffff;
+        letter-spacing: 1px;
+      }
+      .profile-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        padding: 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(90deg, var(--neon), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(57, 167, 255, 0.08);
+      }
+      .user-name {
+        font-weight: 700;
+        color: #dff3ff;
+        margin-right: 8px;
+      }
+
+      /* content window */
+      .main-window {
+        margin-left: 260px;
+        margin-top: 76px;
+        padding: 22px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .card-large {
+        padding: 18px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        box-shadow: var(--card-shadow);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #dfefff;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+
+      /* small helpers */
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .right {
+        text-align: right;
+      }
+      .flex {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .gap {
+        gap: 10px;
+      }
+      .mt {
+        margin-top: 12px;
+      }
+
+      /* responsive */
+      @media (max-width: 900px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+          display: flex;
+          flex-direction: row;
+          padding: 10px;
+          border-radius: 10px;
+          top: 10px;
+          left: 10px;
+        }
+        .main-window {
+          margin-left: 0;
+          margin-top: 110px;
+          padding: 12px;
+        }
+        .topbar {
+          left: 12px;
+          right: 12px;
+          top: 84px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========== LOGIN PAGE ========== -->
+    <div id="login-page" class="center-wrap">
+      <div class="card">
+        <h1>DompetBiru</h1>
+        <p class="small">Masuk untuk melanjutkan. (username: <b>admin</b> / password: <b>123</b>)</p>
+        <label>Username</label>
+        <input id="loginUser" type="text" placeholder="admin" />
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="123" />
+        <button id="btn" onclick="doLogin()">Masuk</button>
+      </div>
+
+      <!-- quick info card -->
+      <div class="card" style="width: 420px">
+        <h3>Catatan Singkat</h3>
+        <p class="small">Setelah login kamu akan diminta mengisi profil (nama, umur, tanggal lahir, dan upload foto). Foto akan disimpan di browser (localStorage).</p>
+        <p class="small">Semua transaksi juga disimpan di localStorage agar tetap ada saat reload.</p>
+      </div>
+    </div>
+
+    <!-- ========== PROFILE PAGE (after login) ========== -->
+    <div id="profile-page" class="center-wrap" style="display: none">
+      <div class="card">
+        <h2>Isi Profilmu</h2>
+        <p class="small">Isi data profil terlebih dahulu sebelum masuk ke dashboard.</p>
+
+        <label>Upload Foto</label>
+        <input id="profilePhoto" type="file" accept="image/*" />
+
+        <label>Nama</label>
+        <input id="profileName" type="text" placeholder="Nama lengkap" />
+
+        <label>Umur</label>
+        <input id="profileAge" type="number" placeholder="Umur" />
+
+        <label>Tanggal Lahir</label>
+        <input id="profileDOB" type="date" />
+
+        <button class="btn" onclick="saveProfile()">Simpan & Lanjut ke Dashboard</button>
+        <button class="btn ghost mt" onclick="logoutToLogin()">Batal / Logout</button>
+      </div>
+    </div>
+
+    <!-- ========== APP (main) ========== -->
+    <div id="app">
+      <!-- sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">💸</div>
+          <div>
+            <h2>DompetBiru</h2>
+            <div class="muted">Website Keuangan</div>
+          </div>
+        </div>
+
+        <nav>
+          <button id="nav-dashboard" class="active" onclick="navigate('dashboard')">Dashboard</button>
+          <button id="nav-transaksi" onclick="navigate('transaksi')">Transaksi</button>
+          <button id="nav-riwayat" onclick="navigate('riwayat')">Riwayat</button>
+          <div class="submenu">
+            <button id="nav-grafik" onclick="navigate('laporan')">Laporan (Grafik)</button>
+          </div>
+          <div style="margin-top: 10px">
+            <button onclick="promptClear()" class="ghost">Reset Data</button>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- topbar with profile -->
+      <div class="topbar">
+        <div class="search-box muted">Selamat datang! Kelola keuanganmu dengan rapi ✨</div>
+        <div class="profile-area">
+          <div id="topAvatar" class="avatar">F</div>
+          <div>
+            <div class="user-name" id="topName">Nama</div>
+            <div class="muted" id="topAgeDOB">umur • tgl lahir</div>
+          </div>
+          <div style="width: 10px"></div>
+          <button class="ghost" onclick="goToProfile()">Edit Profil</button>
+          <button class="ghost" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+
+      <!-- main content -->
+      <main class="main-window">
+        <!-- Dashboard -->
+        <section id="dashboard" class="card-large page">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <div>
+              <h2>Dashboard</h2>
+              <div class="muted">Ringkasan singkat keuangan</div>
+            </div>
+            <div class="muted">Bentuk dark neon theme</div>
+          </div>
+
+          <div class="grid mt">
+            <div class="card-large">
+              <h3>Total Pemasukan</h3>
+              <div style="font-size: 20px; margin-top: 6px" id="sumIncome">Rp 0</div>
+              <p class="muted mt">Jumlah semua pemasukan</p>
+            </div>
+
+            <div class="card-large">
+              <h3>Total Pengeluaran</h3>
+              <div style="font-size: 20px; margin-top: 6px" id="sumExpense">Rp 0</div>
+              <p class="muted mt">Jumlah semua pengeluaran</p>
+            </div>
+
+            <div class="card-large">
+              <h3>Saldo</h3>
+              <div style="font-size: 20px; margin-top: 6px" id="sumBalance">Rp 0</div>
+              <p class="muted mt">Pemasukan - Pengeluaran</p>
+            </div>
+          </div>
+
+          <div class="card-large mt">
+            <h3>Ringkasan Bulanan</h3>
+            <canvas id="miniChart" height="80"></canvas>
+          </div>
+        </section>
+
+        <!-- Transaksi -->
+        <section id="transaksi" class="card-large page" style="display: none">
+          <h2>Tambah Transaksi</h2>
+          <div style="max-width: 600px">
+            <label>Jenis</label>
+            <select id="txType">
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+
+            <label>Keterangan</label>
+            <input id="txNote" type="text" placeholder="Contoh: Gaji, Jual barang, Beli pulsa..." />
+
+            <label>Nominal (Rp)</label>
+            <input id="txAmount" type="number" placeholder="100000" />
+
+            <label>Tanggal</label>
+            <input id="txDate" type="date" />
+
+            <div style="display: flex; gap: 10px; margin-top: 12px">
+              <button class="btn" onclick="addTransaction()">Simpan Transaksi</button>
+              <button class="btn ghost" onclick="clearTransForm()">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Riwayat -->
+        <section id="riwayat" class="card-large page" style="display: none">
+          <h2>Riwayat Transaksi</h2>
+          <div style="overflow: auto; max-height: 520px" id="historyWrap">
+            <table id="historyTable">
+              <thead>
+                <tr>
+                  <th>Tgl</th>
+                  <th>Keterangan</th>
+                  <th>Jenis</th>
+                  <th class="right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Laporan / Grafik -->
+        <section id="laporan" class="card-large page" style="display: none">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <div>
+              <h2>Laporan - Grafik Bulanan</h2>
+              <div class="muted">Visualisasi pemasukan & pengeluaran tiap bulan</div>
+            </div>
+          </div>
+
+          <div class="mt card-large">
+            <canvas id="reportChart" height="120"></canvas>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      /* -------------------------
+         Utility & State (localStorage)
+         ------------------------- */
+      const LS_PROFILE_KEY = "keuanganku_profile_v1";
+      const LS_TX_KEY = "keuanganku_tx_v1"; // array of transactions
+
+      function loadProfile() {
+        const raw = localStorage.getItem(LS_PROFILE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      }
+      function saveProfileToLS(profile) {
+        localStorage.setItem(LS_PROFILE_KEY, JSON.stringify(profile));
+      }
+      function loadTx() {
+        const raw = localStorage.getItem(LS_TX_KEY);
+        return raw ? JSON.parse(raw) : [];
+      }
+      function saveTx(txArr) {
+        localStorage.setItem(LS_TX_KEY, JSON.stringify(txArr));
+      } /* -------------------------
+         Login flow
+         ------------------------- */
+
+      function doLogin() {
+        const u = document.getElementById("loginUser").value.trim();
+        const p = document.getElementById("loginPass").value.trim(); // Pastikan perbandingan string berjalan lancar
+
+        if (u === "admin" && p === "123") {
+          // if profile exists, go straight to app; else go to profile page
+          const profile = loadProfile();
+          if (profile) {
+            showApp();
+          } else {
+            document.getElementById("login-page").style.display = "none";
+            document.getElementById("profile-page").style.display = "flex";
+          }
+        } else {
+          alert("Username atau password salah! (pakai admin / 123)");
+        }
+      } /* -------------------------
+         Profile handling (upload image to localStorage as dataURL)
+         ------------------------- */
+
+      const photoInput = document.getElementById("profilePhoto");
+      photoInput && photoInput.addEventListener("change", handlePhotoSelect);
+
+      let tempPhotoData = null;
+      function handlePhotoSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          tempPhotoData = ev.target.result; // dataURL
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveProfile() {
+        const name = document.getElementById("profileName").value.trim();
+        const age = document.getElementById("profileAge").value.trim();
+        const dob = document.getElementById("profileDOB").value;
+
+        if (!name || !age || !dob) {
+          alert("Lengkapi semua field profil (nama, umur, tanggal lahir).");
+          return;
+        } // If user didn't upload image, create a letter avatar
+
+        let photo = tempPhotoData;
+        if (!photo) {
+          // create simple SVG as dataURL with initial
+          const initial = name.charAt(0).toUpperCase();
+          // *** PERBAIKAN: Gunakan template literal yang benar (backticks)
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+              <rect width="100%" height="100%" fill="#39a7ff" />
+              <text x="50%" y="54%" font-size="100" text-anchor="middle" fill="#021425" font-family="Arial" font-weight="700">
+                ${initial}
+              </text>
+            </svg>`;
+          photo = "data:image/svg+xml;base64," + btoa(svg);
+        }
+
+        const profile = { name, age, dob, photo };
+        saveProfileToLS(profile); // reset temp
+
+        tempPhotoData = null;
+
+        showApp();
+      } /* ---------- show app ---------- */
+
+      function showApp() {
+        document.getElementById("profile-page").style.display = "none";
+        document.getElementById("login-page").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        initAppFromStorage();
+      } /* ---------- Logout / go to profile ---------- */
+
+      function doLogout() {
+        // go back to login (not clearing profile)
+        document.getElementById("app").style.display = "none";
+        document.getElementById("login-page").style.display = "flex";
+      }
+      function logoutToLogin() {
+        document.getElementById("profile-page").style.display = "none";
+        document.getElementById("login-page").style.display = "flex";
+      } /* ---------- Navigate between pages ---------- */
+
+      function navigate(pageId) {
+        // deactivate nav buttons
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active")); // highlight corresponding nav
+        const mapping = {
+          dashboard: "nav-dashboard",
+          transaksi: "nav-transaksi",
+          riwayat: "nav-riwayat",
+          laporan: "nav-grafik", // no direct id but ok
+        };
+        const btnId = mapping[pageId];
+        if (btnId) {
+          const btn = document.getElementById(btnId);
+          if (btn) btn.classList.add("active");
+        } // hide all pages
+
+        document.querySelectorAll(".page").forEach((el) => (el.style.display = "none")); // show the chosen
+        const el = document.getElementById(pageId === "laporan" ? "laporan" : pageId);
+        if (el) el.style.display = "block"; // if laporan / grafik, refresh chart
+
+        if (pageId === "laporan") {
+          renderReportChart();
+        }
+      } /* open profile editor */
+
+      function goToProfile() {
+        // show profile overlay / page: reuse profile page
+        const profile = loadProfile();
+        if (!profile) return;
+        document.getElementById("profileName").value = profile.name;
+        document.getElementById("profileAge").value = profile.age;
+        document.getElementById("profileDOB").value = profile.dob;
+        document.getElementById("profile-page").style.display = "flex";
+        document.getElementById("app").style.display = "none";
+      } /* ---------- Transactions: add / list / store ---------- */
+
+      function addTransaction() {
+        const type = document.getElementById("txType").value;
+        const note = document.getElementById("txNote").value.trim() || "-";
+        const amount = parseInt(document.getElementById("txAmount").value);
+        const date = document.getElementById("txDate").value || new Date().toISOString().slice(0, 10);
+
+        if (!amount || amount <= 0) {
+          alert("Masukkan nominal yang valid (>0).");
+          return;
+        }
+
+        const txArr = loadTx();
+        txArr.unshift({ id: Date.now(), type, note, amount, date });
+        saveTx(txArr); // update UI and clear form
+
+        alert("Transaksi tersimpan.");
+        clearTransForm();
+        refreshAll();
+      }
+
+      function clearTransForm() {
+        document.getElementById("txType").value = "income";
+        document.getElementById("txNote").value = "";
+        document.getElementById("txAmount").value = "";
+        document.getElementById("txDate").value = "";
+      } /* ---------- Rendering functions ---------- */
+
+      function initAppFromStorage() {
+        // load profile into topbar
+        const profile = loadProfile();
+        if (profile) {
+          const topAvatar = document.getElementById("topAvatar");
+          const topName = document.getElementById("topName");
+          const topAgeDOB = document.getElementById("topAgeDOB");
+
+          topName.innerText = profile.name;
+          // *** PERBAIKAN: Gunakan template literal yang benar (backticks) di sini juga
+          topAgeDOB.innerText = `${profile.age} • ${profile.dob}`;
+          topAvatar.innerHTML = ""; // remove letter
+          const img = document.createElement("img");
+          img.src = profile.photo;
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = "cover";
+          img.alt = profile.name;
+          img.style.display = "block";
+          img.style.borderRadius = "50%";
+          topAvatar.appendChild(img);
+        }
+
+        refreshAll(); // show dashboard by default
+        navigate("dashboard");
+      }
+
+      function refreshAll() {
+        renderSummary();
+        renderHistory();
+        renderMiniChart();
+        renderReportChart();
+      }
+
+      function renderSummary() {
+        const tx = loadTx();
+        const income = tx.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+        const expense = tx.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+        const balance = income - expense;
+
+        document.getElementById("sumIncome").innerText = formatRupiah(income);
+        document.getElementById("sumExpense").innerText = formatRupiah(expense);
+        document.getElementById("sumBalance").innerText = formatRupiah(balance);
+      }
+
+      function renderHistory() {
+        const tx = loadTx();
+        const tbody = document.querySelector("#historyTable tbody");
+        tbody.innerHTML = "";
+        if (tx.length === 0) {
+          // *** PERBAIKAN: Gunakan template literal yang benar (backticks) di sini
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="muted">
+                Belum ada transaksi
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        tx.forEach((t) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${t.date}</td>
+                              <td>${escapeHtml(t.note)}</td>
+                              <td>${t.type === "income" ? "Pemasukan" : "Pengeluaran"}</td>
+                              <td class="right">${formatRupiah(t.amount)}</td>`;
+          tbody.appendChild(tr);
+        });
+      } /* Mini sparkline chart on dashboard (monthly aggregate) */
+
+      let miniChartInst = null;
+      function renderMiniChart() {
+        const ctx = document.getElementById("miniChart").getContext("2d");
+        const labels = getLast6Months();
+        const tx = loadTx();
+
+        const incomePerMonth = labels.map((l) => sumByMonth(tx, l, "income"));
+        const expensePerMonth = labels.map((l) => sumByMonth(tx, l, "expense"));
+
+        if (miniChartInst) miniChartInst.destroy();
+        miniChartInst = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "Pemasukan", data: incomePerMonth, borderColor: "rgba(98,209,255,0.95)", backgroundColor: "rgba(98,209,255,0.08)", tension: 0.35, pointRadius: 2 },
+              { label: "Pengeluaran", data: expensePerMonth, borderColor: "rgba(255,99,132,0.9)", backgroundColor: "rgba(255,99,132,0.06)", tension: 0.35, pointRadius: 2 },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { x: { grid: { display: false }, ticks: { color: "#cfeeff" } }, y: { ticks: { color: "#cfeeff" } } },
+            responsive: true,
+            maintainAspectRatio: false,
+          },
+        });
+      } /* Report chart (bigger) */
+
+      let reportChartInst = null;
+      function renderReportChart() {
+        const ctx = document.getElementById("reportChart").getContext("2d");
+        const labels = getLast12Months();
+        const tx = loadTx();
+        const incomePerMonth = labels.map((l) => sumByMonth(tx, l, "income"));
+        const expensePerMonth = labels.map((l) => sumByMonth(tx, l, "expense"));
+
+        if (reportChartInst) reportChartInst.destroy();
+        reportChartInst = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "Pemasukan", data: incomePerMonth, backgroundColor: "rgba(98,209,255,0.95)" },
+              { label: "Pengeluaran", data: expensePerMonth, backgroundColor: "rgba(255,99,132,0.85)" },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: { stacked: false, ticks: { color: "#cfeeff" }, grid: { color: "rgba(255,255,255,0.02)" } },
+              y: { ticks: { color: "#cfeeff" }, grid: { color: "rgba(255,255,255,0.02)" } },
+            },
+          },
+        });
+      } /* ---------- Helpers ---------- */
+
+      function getLast6Months() {
+        const res = [];
+        const now = new Date();
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          res.push(d.toLocaleString("id-ID", { month: "short", year: "numeric" }));
+        }
+        return res;
+      }
+      function getLast12Months() {
+        const res = [];
+        const now = new Date();
+        for (let i = 11; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          res.push(d.toLocaleString("id-ID", { month: "short", year: "numeric" }));
+        }
+        return res;
+      }
+      function sumByMonth(txArr, monthLabel, type) {
+        // monthLabel like "Nov 2025" in id-ID -> "Nov 2025" (some locales differ) - safer: compare month-year from date
+        const parts = monthLabel.split(" "); // In id-ID, monthLabel is like "Nov 2025" or "Nov 2025". We'll parse using Date. // Convert tx.date to month/year
+        return txArr
+          .filter((t) => {
+            const d = new Date(t.date);
+            const label = d.toLocaleString("id-ID", { month: "short", year: "numeric" });
+            return label === monthLabel && t.type === type;
+          })
+          .reduce((s, t) => s + t.amount, 0);
+      }
+
+      function formatRupiah(val) {
+        if (!val && val !== 0) return "Rp 0";
+        return "Rp " + Number(val).toLocaleString("id-ID");
+      }
+      function escapeHtml(unsafe) {
+        return unsafe.replace(/[&<"'>]/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m];
+        });
+      } /* ---------- Reset / utility ---------- */
+
+      function promptClear() {
+        if (confirm("Hapus semua data transaksi dan profil? (Profil juga akan dihapus)")) {
+          localStorage.removeItem(LS_TX_KEY);
+          localStorage.removeItem(LS_PROFILE_KEY);
+          location.reload();
+        }
+      } /* ---------- Init on load: if profile exists go to app ---------- */
+
+      window.addEventListener("DOMContentLoaded", () => {
+        // *** PERBAIKAN: Hubungkan tombol Login menggunakan Event Listener ***
+        // Pastikan ID tombol di HTML sudah diubah menjadi id="btnLogin" atau sesuaikan dengan id yang Anda pakai (misal: id="btn")
+        const loginButton = document.getElementById("btnLogin"); // Ganti "btnLogin" dengan "btn" jika itu id yang Anda gunakan
+        if (loginButton) {
+          loginButton.addEventListener("click", doLogin);
+        }
+
+        const profile = loadProfile();
+        if (profile) {
+          // show topbar names if app used directly (optional)
+          document.getElementById("login-page").style.display = "none";
+          document.getElementById("profile-page").style.display = "none";
+          document.getElementById("app").style.display = "block";
+          initAppFromStorage();
+        }
+      });
+    </script>
+  </body>
+</html>
